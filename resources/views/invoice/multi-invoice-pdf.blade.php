@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+
+    <style type="text/css">
+        :root {
+            --theme-color: {{$color}};
+            --white: #ffffff;
+            --black: #000000;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+
+        p,
+        li,
+        ul,
+        ol {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            line-height: 1.5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table tr th {
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        table tr td {
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        table th small {
+            display: block;
+            font-size: 12px;
+        }
+
+        .invoice-preview-main {
+            width: 100%;
+            margin: 0 auto;
+            background: #ffff;
+            box-shadow: 0 0 10px #ddd;
+        }
+
+        .invoice-logo {
+            max-width: 200px;
+            width: 100%;
+        }
+
+        .invoice-header table td {
+            padding: 15px 30px;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .no-space tr td {
+            padding: 0;
+            white-space: nowrap;
+        }
+
+        .vertical-align-top td {
+            vertical-align: top;
+        }
+
+        .view-qrcode {
+            max-width: 139px;
+            height: 139px;
+            width: 100%;
+            margin-left: auto;
+            margin-top: 15px;
+            background: var(--white);
+            padding: 13px;
+            border-radius: 10px;
+        }
+
+        .view-qrcode img {
+            width: 100%;
+            height: 100%;
+        }
+
+
+
+        table.add-border tr {
+            border-top: 1px solid var(--theme-color);
+        }
+
+        tfoot tr:first-of-type {
+            border-bottom: 1px solid var(--theme-color);
+        }
+
+        .total-table tr:first-of-type td {
+            padding-top: 0;
+        }
+
+        .total-table tr:first-of-type {
+            border-top: 0;
+        }
+
+        .sub-total {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        .border-0 {
+            border: none !important;
+        }
+
+        .invoice-summary td,
+        .invoice-summary th {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+@media (max-width: 426px) {
+    .invoice-summary td,
+        .invoice-summary th {
+            font-size: 10px;
+            padding: 5px
+        }
+
+        .no-space tr td {
+            font-size: 10px
+        }
+        .invoice-header table td{
+            padding: 15px 10px
+        }
+
+        .company-detail {
+            font-size: 10px
+        }
+
+}
+
+        .total-table td:last-of-type {
+            width: 146px;
+        }
+
+        .invoice-footer {
+            padding: 15px 20px;
+        }
+
+        .itm-description td {
+            padding-top: 0;
+        }
+        html[dir="rtl"] table tr td,
+        html[dir="rtl"] table tr th{
+            text-align: right;
+        }
+        html[dir="rtl"]  .text-right{
+            text-align: left;
+        }
+        html[dir="rtl"] .view-qrcode{
+            margin-left: 0;
+            margin-right: auto;
+        }
+    </style>
+<style>
+    .container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr); /* عمودان في كل صف */
+        gap: 20px; /* مسافة بين الفواتير */
+        padding: 20px;
+    }
+
+    .invoice-body {
+        width: 100%;
+        box-shadow: 0 0 10px #ddd;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            grid-template-columns: 1fr; /* يجعل الفاتورة تأخذ عرض الصفحة في الشاشات الصغيرة */
+        }
+    }
+</style>
+</head>
+
+<body class="">
+<div class="invoice-preview-main"  id="boxes">
+    <div class="invoice-header" style="background: {{$color}};color:{{$font_color}}">
+        <table>
+            <tbody>
+            <tr>
+                <td>
+                    <img class="invoice-logo" src="{{$img}}" alt="">
+                </td>
+                <td class="text-right">
+                    <h3 style="text-transform: uppercase; font-size: 40px; font-weight: bold;">{{__('INVOICE')}}</h3>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="container">
+      @foreach ($invoices as $invoice)
+         <div class="invoice-body w-50">
+        <table class="no-space" style="width: 45%;margin-left: auto;">
+                          <tbody>
+                          <tr>
+                              <td>{{__('Number')}}:</td>
+                              <td class="text-right">{{Utility::invoiceNumberFormat($settings,$invoice->invoice_id)}}</td>
+                          </tr>
+                          <tr>
+                              <td>{{__('Issue Date')}}:</td>
+                              <td class="text-right">{{Utility::dateFormat($settings,$invoice->issue_date)}}</td>
+                          </tr>
+                          </tbody>
+                      </table>
+          <table>
+              <tbody>
+                <tr>
+
+                        @if ($invoice->status == 0)
+                            <td
+                                class="badge bg-primary"><strong>{{ __('Invoice Status') }} : </strong>{{ __(\App\Models\Invoice::$statues[$invoice->status]) }}</td>
+                        @elseif($invoice->status == 1)
+                            <td
+                                class="badge bg-warning"><strong>{{ __('Invoice Status') }} : </strong>{{ __(\App\Models\Invoice::$statues[$invoice->status]) }}</td>
+                        @elseif($invoice->status == 2)
+                            <td
+                                class="badge bg-danger"><strong>{{ __('Invoice Status') }} : </strong>{{ __(\App\Models\Invoice::$statues[$invoice->status]) }}</td>
+                        @elseif($invoice->status == 3)
+                            <td
+                                class="badge bg-info"><strong>{{ __('Invoice Status') }} : </strong>{{ __(\App\Models\Invoice::$statues[$invoice->status]) }}</td>
+                        @elseif($invoice->status == 4)
+                            <td
+                                class="badge bg-primary"><strong>{{ __('Invoice Status') }} : </strong>{{ __(\App\Models\Invoice::$statues[$invoice->status]) }}</td>
+                        @endif
+                </tr>
+              </tbody>
+          </table>
+          <table class="add-border invoice-summary" style="margin-top: 30px;">
+              <thead style="background: {{$color}};color:{{$font_color}}">
+              <tr>
+                  <th>{{__('Item')}}</th>
+                  <th>{{__('Quantity')}}</th>
+                  <th>{{__('Price')}}</th>
+                  <th>{{__('Discount')}}</th>
+                  <th>{{__('Total')}}</th>
+              </tr>
+              </thead>
+              <tbody>
+              @if(isset($invoice->items) && count($invoice->items) > 0)
+                  @foreach($invoice->items as $key => $item)
+                  <tr>
+                      <td>{{$item->item}}</td>
+                      <td>{{$item->quantity}}</td>
+                      <td>{{Utility::priceFormat($settings,$item->price)}}</td>
+                      <td>{{($item->discount!=0)?Utility::priceFormat($settings,$item->discount):'-'}}</td>
+
+                      <td>{{Utility::priceFormat($settings,$item->price * $item->quantity -  $item->discount)}}</td>
+
+                  </tr>
+                  @endforeach
+              @endif
+              </tbody>
+              <tfoot>
+                <tr>
+                    <td colspan="4"></td>
+                    <td colspan="2" class="sub-total">
+                        <table class="total-table">
+                            @if($invoice->getTotalDiscount())
+                            <tr>
+                                <td>{{__('Discount')}}:</td>
+                                <td>{{Utility::priceFormat($settings,$invoice->getTotalDiscount())}}</td>
+                            </tr>
+                            @endif
+                            @if(!empty($invoice->taxesData))
+                                @foreach($invoice->taxesData as $taxName => $taxPrice)
+                                <tr>
+                                    <td>{{$taxName}} :</td>
+                                    <td>{{ Utility::priceFormat($settings,$taxPrice)  }}</td>
+                                </tr>
+                                @endforeach
+                            @endif
+                            <tr>
+                                <td>{{__('Total')}}:</td>
+                                <td>{{Utility::priceFormat($settings,$invoice->getSubTotal()-$invoice->getTotalDiscount()+$invoice->getTotalTax())}}</td>
+                            </tr>
+                            <tr>
+                                <td>{{__('Paid')}}:</td>
+                                <td>{{Utility::priceFormat($settings,($invoice->getTotal()-$invoice->getDue())-($invoice->invoiceTotalCreditNote()))}}</td>
+                            </tr>
+                            <tr>
+                                <td>{{__('Credit Note')}}:</td>
+                                <td>{{Utility::priceFormat($settings,($invoice->invoiceTotalCreditNote()))}}</td>
+                            </tr>
+                            <tr>
+                                <td>{{__('Due Amount')}}:</td>
+                                <td>{{Utility::priceFormat($settings,$invoice->getDue())}}</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+              </tfoot>
+          </table>
+          <div class="invoice-footer">
+              <b>{{$settings['footer_title']}}</b> <br>
+              {!! $settings['footer_notes'] !!}
+          </div>
+      </div>
+      @endforeach
+    </div>
+</div>
+
+</body>
+
+</html>

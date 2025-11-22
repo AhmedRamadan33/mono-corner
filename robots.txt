@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://mono.anmka.com/baindex.php?sitemap.xml
+Sitemap: https://mono.anmka.com/sitemap.xml
